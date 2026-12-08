@@ -1,3 +1,4 @@
+//copy this to your project and change the bits below to match your stuff
 {
   "version": "0.2.0",
   "configurations": [
@@ -5,18 +6,18 @@
       "type": "xbox",
       "request": "launch",
       "name": "Launch on Xbox Debug Kit",
-      "xboxAddress": "192.168.1.180",
-      "xboxName": "Hastur",
-      "xbePath": "${workspaceFolder}/Release/default.xbe",
-      "xbeRemotePath": "xe:\\default.xbe",
-      "deploy": true,
-      "rebootBeforeLaunch": false,
-      "stopOnEntry": true,
-      "sdkPath": "C:\\XDK",
-      "useXbdmBridge": false,
-      "mapFile": "",
-      "symbolPaths": [],
-      "trace": false
+      "xboxAddress": "192.168.1.whatever",  //change this to your debug kit ip
+      "xboxName": "YourXBoxName",           //change to whatever xbox you are using in neighborhood
+      "xbePath": "${workspaceFolder}/Debug/default.xbe",  //change to your xbe
+      "xbeRemotePath": "xe:\\default.xbe",                //remote path of where your xbe goes (mines in a directory)
+      "deploy": true,               //try to copy the xbe over before launch?
+      "rebootBeforeLaunch": false,  //try to reboot before launch?  Not sure if needed
+      "stopOnEntry": true,          //break at start?
+      "sdkPath": "C:\\XDK",         //change to your xdk path that lives in your wine prefix
+      "useXbdmBridge": true,        //if on, uses native bridge, if off uses that gdblike thing that doesn't work yet
+      "mapFile": "",                //if your compile generates a map, this can point to it, probably not needed
+      "symbolPaths": [],            //spots to look for the pdb on the host?
+      "trace": false                //spits out alot of spew for doing vars and stacks and such
     }
   ]
 }
