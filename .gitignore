@@ -1,0 +1,24 @@
+#Compiled TypeScript output
+out/
+dist/
+build/
+*.tsbuildinfo
+
+#some kind of wierd library area or something
+node_modules/
+
+#Downloaded deps
+logs
+*.log
+npm-debug.log*
+
+#Secrets and local configuration (never commit API keys or local paths)
+.env
+.env.local
+
+#OS and Editor junk
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

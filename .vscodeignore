@@ -1,0 +1,7 @@
+src/**
+test/**
+native/**/*.cpp
+native/**/*.c
+native/**/*.h
+**/*.map
+tsconfig.json

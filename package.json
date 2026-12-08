@@ -1,0 +1,187 @@
+{
+  "name": "xbox-xdk-debug",
+  "displayName": "Original Xbox Debug Kit Debugger (XDK 5849)",
+  "description": "Debug titles on an original Xbox debug kit from VS Code, using the era XDK 5849 tools (xboxdbg.dll host library, xbcp.exe, xbreboot.exe) and the XBDM wire protocol on TCP 731.",
+  "version": "0.1.0",
+  "publisher": "xdk5849",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Debuggers"
+  ],
+  "keywords": [
+    "xbox",
+    "xdk",
+    "5849",
+    "xbdm",
+    "debug kit"
+  ],
+  "activationEvents": [
+    "onDebugResolve:xbox",
+    "onCommand:xboxDebug.rebootKit",
+    "onCommand:xboxDebug.deployXbe",
+    "onCommand:xboxDebug.openMemoryWindow"
+  ],
+  "main": "./out/src/extension.js",
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run compile && node --test out/test/xbdm.test.js",
+    "package": "vsce package"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "xboxDebug.rebootKit",
+        "title": "Xbox Debug Kit: Reboot Kit (xbreboot.exe)",
+        "category": "Xbox"
+      },
+      {
+        "command": "xboxDebug.deployXbe",
+        "title": "Xbox Debug Kit: Deploy XBE (xbcp.exe)",
+        "category": "Xbox"
+      },
+      {
+        "command": "xboxDebug.openMemoryWindow",
+        "title": "Xbox Debug Kit: Open Memory Window",
+        "category": "Xbox"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "xbox",
+        "label": "Xbox Debug Kit (XDK 5849)",
+        "program": "./out/src/debugAdapter.js",
+        "runtime": "node",
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "xboxAddress"
+            ],
+            "properties": {
+              "xboxAddress": {
+                "type": "string",
+                "description": "IP address (or host name) of the debug kit. The XBDM debug monitor listens on TCP 731.",
+                "default": "192.168.1.180"
+              },
+              "xboxName": {
+                "type": "string",
+                "description": "Debug name of the kit as registered with the XDK (passed to xbcp.exe / xbreboot.exe). Defaults to xboxAddress.",
+                "default": ""
+              },
+              "xbdmPort": {
+                "type": "number",
+                "description": "XBDM debug monitor port. Always 731 on a real kit; change only behind a forwarded/NAT port.",
+                "default": 731
+              },
+              "xbePath": {
+                "type": "string",
+                "description": "Local .xbe to deploy and launch, e.g. ${workspaceFolder}/Release/default.xbe",
+                "default": ""
+              },
+              "xbeRemotePath": {
+                "type": "string",
+                "description": "Path of the .xbe on the kit hard disk (devkit volume, e.g. xe:\\default.xbe).",
+                "default": "xe:\\default.xbe"
+              },
+              "deploy": {
+                "type": "boolean",
+                "description": "Copy xbePath to the kit with xbcp.exe before launching.",
+                "default": true
+              },
+              "rebootBeforeLaunch": {
+                "type": "boolean",
+                "description": "Reboot the kit with xbreboot.exe before launching (cold state, title unloaded).",
+                "default": false
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "description": "Break at the XBE entry point on launch.",
+                "default": true
+              },
+              "sdkPath": {
+                "type": "string",
+                "description": "XDK 5849 install root on this PC (tools in xbox\\bin: xbcp.exe, xbreboot.exe, xboxdbg.dll; header in include\\XboxDbg.h).",
+                "default": "C:\\XDK"
+              },
+              "useXbdmBridge": {
+                "type": "boolean",
+                "description": "Talk to the kit through the native bridge helper (loads the real xboxdbg.dll host library) instead of the built-in wire client. The bridge must be the 32-bit build, like the dll.",
+                "default": false
+              },
+              "bridgePath": {
+                "type": "string",
+                "description": "Path to xbdm-bridge.exe (see native/xbdm-bridge). Only used when useXbdmBridge is true.",
+                "default": ""
+              },
+              "symbolPaths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Folders/files searched for symbol data for the running title: .pdb (via the bridge) and .map files (built-in). First match wins.",
+                "default": []
+              },
+              "mapFile": {
+                "type": "string",
+                "description": "Linker .map file for the title. Supplies function names and source lines when no PDB reader is available.",
+                "default": ""
+              },
+              "sourcePaths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Extra source roots used to resolve file names recorded in .map/.pdb data.",
+                "default": []
+              },
+              "trace": {
+                "type": "boolean",
+                "description": "Log every XBDM wire command/response and DAP message to the Debug Console.",
+                "default": false
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "xbox",
+            "request": "launch",
+            "name": "Launch on Xbox Debug Kit",
+            "xboxAddress": "192.168.1.180",
+            "xboxName": "Hastur",
+            "xbePath": "${workspaceFolder}/Release/default.xbe",
+            "xbeRemotePath": "xe:\\default.xbe",
+            "stopOnEntry": true
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Xbox Debug Kit: Launch",
+            "description": "Deploy and debug an .xbe on an original Xbox debug kit (XDK 5849).",
+            "body": {
+              "type": "xbox",
+              "request": "launch",
+              "name": "Launch on Xbox Debug Kit",
+              "xboxAddress": "${1:192.168.0.100}",
+              "xbePath": "^\"\\${workspaceFolder}/Release/default.xbe\"",
+              "xbeRemotePath": "xe:\\\\default.xbe",
+              "stopOnEntry": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "dependencies": {
+    "@vscode/debugadapter": "^1.68.0",
+    "@vscode/debugprotocol": "^1.68.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.3"
+  }
+}
